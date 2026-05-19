@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "path": "D:\\Mahesh\\AZURE2022\\Essentials\\Essentials\\Essentials",
+      "name": "Essentials Project (ROOT)"
+    }
+  ],
+  "settings": {
+    "terminal.integrated.cwd": "D:\\Mahesh\\AZURE2022\\Essentials\\Essentials\\Essentials",
+    "files.exclude": {
+      "**/bin": true,
+      "**/obj": true,
+      "**/build": true,
+      "**/CASCADE": true,
+      "**/Option 1": true,
+      "**/Duplicate*": true
+    }
+  }
+}

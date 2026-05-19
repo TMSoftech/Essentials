@@ -1,0 +1,288 @@
+@page
+@model Essentials.Pages.Banks.CreateModel
+@{
+    ViewData["Title"] = "Add New Bank";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5">
+                <i class="bi bi-plus-circle"></i> Add New Bank
+            </h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/Index">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/Banks/Index">Banks</a></li>
+                    <li class="breadcrumb-item active">Add New</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10 col-xl-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Bank Information</h5>
+                </div>
+                <div class="card-body">
+                    <div id="errorAlert" class="alert alert-danger d-none"></div>
+                    <div id="successAlert" class="alert alert-success d-none"></div>
+
+                    <form id="createBankForm">
+                        <!-- Basic Information -->
+                        <h6 class="border-bottom pb-2 mb-3">Basic Information</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="bankName" class="form-label">Bank Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="bankName" required>
+                                <div class="invalid-feedback">Please enter bank name.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="bankCode" class="form-label">Bank Code <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="bankCode" required>
+                                <div class="invalid-feedback">Please enter bank code.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="bankShortName" class="form-label">Short Name</label>
+                                <input type="text" class="form-control" id="bankShortName">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="bankType" class="form-label">Bank Type</label>
+                                <select class="form-select" id="bankType">
+                                    <option value="">Select Type</option>
+                                    <option value="Public">Public Sector</option>
+                                    <option value="Private">Private Sector</option>
+                                    <option value="Cooperative">Cooperative</option>
+                                    <option value="Regional Rural">Regional Rural</option>
+                                    <option value="Foreign">Foreign</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ifscCode" class="form-label">IFSC Code</label>
+                                <input type="text" class="form-control" id="ifscCode" maxlength="11">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="annualLicenseFee" class="form-label">Annual License Fee</label>
+                                <input type="number" class="form-control" id="annualLicenseFee" step="0.01">
+                            </div>
+                        </div>
+
+                        <!-- Location Information -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">Location Information</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="stateId" class="form-label">State <span class="text-danger">*</span></label>
+                                <select class="form-select" id="stateId" required>
+                                    <option value="">Select State</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a state.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control" id="address" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">Contact Information</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="contactPerson" class="form-label">Contact Person</label>
+                                <input type="text" class="form-control" id="contactPerson">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="contactEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="contactEmail">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="contactPhone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="contactPhone">
+                            </div>
+                        </div>
+
+                        <!-- Environment & Dates -->
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">Environment & Dates</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label d-block">Environment</label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="isProduction">
+                                    <label class="form-check-label" for="isProduction">
+                                        Production
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="isUAT">
+                                    <label class="form-check-label" for="isUAT">
+                                        UAT
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="goLiveDate" class="form-label">Go Live Date</label>
+                                <input type="date" class="form-control" id="goLiveDate">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="contractStartDate" class="form-label">Contract Start Date</label>
+                                <input type="date" class="form-control" id="contractStartDate">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contractEndDate" class="form-label">Contract End Date</label>
+                                <input type="date" class="form-control" id="contractEndDate">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                    <i class="bi bi-save"></i> Save Bank
+                                </button>
+                                <a href="/Banks/Index" class="btn btn-secondary btn-lg">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/Login';
+        }
+
+        // Load states
+        async function loadStates() {
+            try {
+                const response = await fetch('/api/dashboard/statewise-distribution', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const states = await response.json();
+                    const select = document.getElementById('stateId');
+
+                    states.forEach(state => {
+                        const option = document.createElement('option');
+                        option.value = state.stateId;
+                        option.textContent = state.stateName;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading states:', error);
+            }
+        }
+
+        // Form submission
+        document.getElementById('createBankForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validate form
+            const form = e.target;
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+
+            // Hide alerts
+            errorAlert.classList.add('d-none');
+            successAlert.classList.add('d-none');
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+            try {
+                const bankData = {
+                    bankName: document.getElementById('bankName').value,
+                    bankCode: document.getElementById('bankCode').value,
+                    bankShortName: document.getElementById('bankShortName').value || null,
+                    stateId: parseInt(document.getElementById('stateId').value),
+                    city: document.getElementById('city').value || null,
+                    address: document.getElementById('address').value || null,
+                    contactPerson: document.getElementById('contactPerson').value || null,
+                    contactEmail: document.getElementById('contactEmail').value || null,
+                    contactPhone: document.getElementById('contactPhone').value || null,
+                    ifscCode: document.getElementById('ifscCode').value || null,
+                    bankType: document.getElementById('bankType').value || null,
+                    isProduction: document.getElementById('isProduction').checked,
+                    isUAT: document.getElementById('isUAT').checked,
+                    goLiveDate: document.getElementById('goLiveDate').value || null,
+                    contractStartDate: document.getElementById('contractStartDate').value || null,
+                    contractEndDate: document.getElementById('contractEndDate').value || null,
+                    annualLicenseFee: document.getElementById('annualLicenseFee').value 
+                        ? parseFloat(document.getElementById('annualLicenseFee').value) 
+                        : null
+                };
+
+                const response = await fetch('/api/banks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(bankData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    successAlert.textContent = `Bank "${result.bankName}" created successfully!`;
+                    successAlert.classList.remove('d-none');
+
+                    // Redirect after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = '/Banks/Index';
+                    }, 2000);
+                } else {
+                    const error = await response.json();
+                    errorAlert.textContent = error.message || 'Error creating bank. Please try again.';
+                    errorAlert.classList.remove('d-none');
+
+                    // Re-enable button
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-save"></i> Save Bank';
+                }
+            } catch (error) {
+                console.error('Error creating bank:', error);
+                errorAlert.textContent = 'An unexpected error occurred. Please try again.';
+                errorAlert.classList.remove('d-none');
+
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-save"></i> Save Bank';
+            }
+        });
+
+        // Load states on page load
+        document.addEventListener('DOMContentLoaded', loadStates);
+    </script>
+}

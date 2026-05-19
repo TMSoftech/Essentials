@@ -1,0 +1,275 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard - CBS Management System";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">Core Banking System Management Dashboard</h1>
+            <p class="lead">Centralized Infrastructure & Service Management Portal</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Banks</h5>
+                    <h2 class="card-text" id="totalBanks">0</h2>
+                    <small>Production: <span id="prodBanks">0</span> | UAT: <span id="uatBanks">0</span></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Servers</h5>
+                    <h2 class="card-text" id="totalServers">0</h2>
+                    <small>Production: <span id="prodServers">0</span> | UAT: <span id="uatServers">0</span></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Active Services</h5>
+                    <h2 class="card-text" id="activeServices">0</h2>
+                    <small>Running: <span id="runningServices">0</span> | Stopped: <span id="stoppedServices">0</span></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Data Centers</h5>
+                    <h2 class="card-text" id="totalDataCenters">0</h2>
+                    <small>States: <span id="statesWithBanks">0</span></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Analytics -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>State-wise Bank Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statewiseChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Service Analytics</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="serviceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities and Expiring Items -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Activities</h5>
+                </div>
+                <div class="card-body">
+                    <div id="recentActivities" class="list-group">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Expiring Certificates & Licenses</h5>
+                </div>
+                <div class="card-body">
+                    <div id="expiringItems" class="list-group">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="/Banks/Create" class="btn btn-primary">Add New Bank</a>
+                    <a href="/Servers/Create" class="btn btn-success">Add New Server</a>
+                    <a href="/Services/Create" class="btn btn-info">Deploy New Service</a>
+                    <a href="/Reports" class="btn btn-warning">View Reports</a>
+                    <a href="/Search" class="btn btn-secondary">Advanced Search</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Load Dashboard Data
+        async function loadDashboardData() {
+            try {
+                // Load Statistics
+                const statsResponse = await fetch('/api/dashboard/statistics');
+                const stats = await statsResponse.json();
+
+                document.getElementById('totalBanks').textContent = stats.totalBanks;
+                document.getElementById('prodBanks').textContent = stats.productionBanks;
+                document.getElementById('uatBanks').textContent = stats.uatBanks;
+                document.getElementById('totalServers').textContent = stats.productionServers + stats.uatServers;
+                document.getElementById('prodServers').textContent = stats.productionServers;
+                document.getElementById('uatServers').textContent = stats.uatServers;
+                document.getElementById('activeServices').textContent = stats.activeServices;
+                document.getElementById('runningServices').textContent = stats.runningServices;
+                document.getElementById('stoppedServices').textContent = stats.stoppedServices;
+                document.getElementById('totalDataCenters').textContent = stats.totalDataCenters;
+                document.getElementById('statesWithBanks').textContent = stats.statesWithBanks;
+
+                // Load State-wise Distribution
+                const stateResponse = await fetch('/api/dashboard/statewise-distribution');
+                const stateData = await stateResponse.json();
+                renderStatewiseChart(stateData);
+
+                // Load Service Analytics
+                const serviceResponse = await fetch('/api/dashboard/service-analytics');
+                const serviceData = await serviceResponse.json();
+                renderServiceChart(serviceData);
+
+                // Load Recent Activities
+                const activityResponse = await fetch('/api/dashboard/recent-activities?count=10');
+                const activities = await activityResponse.json();
+                renderRecentActivities(activities);
+
+                // Load Expiring Items
+                const expiringResponse = await fetch('/api/dashboard/expiring-items?daysThreshold=90');
+                const expiringItems = await expiringResponse.json();
+                renderExpiringItems(expiringItems);
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function renderStatewiseChart(data) {
+            const ctx = document.getElementById('statewiseChart').getContext('2d');
+            const topStates = data.slice(0, 10);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topStates.map(s => s.stateName),
+                    datasets: [{
+                        label: 'Total Banks',
+                        data: topStates.map(s => s.totalBanks),
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderServiceChart(data) {
+            const ctx = document.getElementById('serviceChart').getContext('2d');
+            const topServices = data.slice(0, 10);
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: topServices.map(s => s.serviceName),
+                    datasets: [{
+                        label: 'Deployments',
+                        data: topServices.map(s => s.totalDeployments),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(54, 162, 235, 0.5)',
+                            'rgba(255, 206, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)',
+                            'rgba(153, 102, 255, 0.5)',
+                            'rgba(255, 159, 64, 0.5)',
+                            'rgba(199, 199, 199, 0.5)',
+                            'rgba(83, 102, 255, 0.5)',
+                            'rgba(255, 99, 255, 0.5)',
+                            'rgba(99, 255, 132, 0.5)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        function renderRecentActivities(activities) {
+            const container = document.getElementById('recentActivities');
+            if (activities.length === 0) {
+                container.innerHTML = '<p class="text-muted">No recent activities</p>';
+                return;
+            }
+
+            container.innerHTML = activities.map(a => `
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${a.userName || 'System'} - ${a.actionType}</h6>
+                        <small>${a.timeAgo}</small>
+                    </div>
+                    <p class="mb-1">${a.description || 'No description'}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderExpiringItems(items) {
+            const container = document.getElementById('expiringItems');
+            if (items.length === 0) {
+                container.innerHTML = '<p class="text-success">No expiring items in the next 90 days</p>';
+                return;
+            }
+
+            container.innerHTML = items.slice(0, 10).map(item => {
+                const badgeClass = item.status === 'Expired' ? 'danger' : 
+                                   item.status === 'Critical' ? 'warning' : 'info';
+                return `
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">${item.itemType} - ${item.serviceName}</h6>
+                            <span class="badge bg-${badgeClass}">${item.status}</span>
+                        </div>
+                        <p class="mb-1">${item.bankName}</p>
+                        <small>${item.daysUntilExpiry} days until expiry (${new Date(item.expiryDate).toLocaleDateString()})</small>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', loadDashboardData);
+    </script>
+}
+
